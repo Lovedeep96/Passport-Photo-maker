@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Passport Photo Sheet Maker — 300 DPI Studio (4×6 & A4)</title>
+  <style id="dynamicPrintStyle">
+    @page {
+      size: 6in 4in;
+      margin: 0;
+    }
+  </style>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (100% OFFLINE, ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #eef2ff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #dbeafe;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --danger: #dc2626;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       HEADER BAR
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       BUTTONS & INPUT CONTROLS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .btn-xs {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
+    /* ==========================================================================
+       MAIN RESPONSIVE WORKSPACE GRID
+       ========================================================================== */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-subtle);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       UPLOAD DROPZONE
+       ========================================================================== */
+    .upload-bar {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .dropzone {
+      flex: 1;
+      border: 2px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag-over {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .dropzone-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dropzone-text {
+      min-width: 0;
+    }
+
+    .dropzone-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a8a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropzone-sub {
+      font-size: 11px;
+      color: #3b82f6;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE CROP & ALIGNMENT PREVIEW STAGE
+       ========================================================================== */
+    .crop-stage-wrapper {
+      background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 18px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .crop-canvas-holder {
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid #1e293b;
+    }
+
+    #cropCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #cropCanvas:active {
+      cursor: grabbing;
+    }
+
+    #cropCanvas.brush-cursor {
+      cursor: crosshair;
+    }
+
+    .crop-hint {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       TAB NAVIGATION & PANELS
+       ========================================================================== */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       SLIDERS, NUDGE CONTROLS & FORM ROWS
+       ========================================================================== */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-label-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .slider-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    .slider-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nudge-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nudge-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .btn-group-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       STUDIO BACKGROUND & BRUSH CONTROLS
+       ========================================================================== */
+    .studio-panel-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .swatch-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--primary);
+    }
+
+    .brush-mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .mode-pill {
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mode-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* ==========================================================================
+       PHOTO SIZE PRESETS
+       ========================================================================== */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--bg-subtle);
+    }
+
+    .preset-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .preset-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .preset-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .custom-size-row {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+    }
+
+    .custom-size-row.show {
+      display: grid;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: PRINT SHEET CONFIG & LIVE PREVIEW
+       ========================================================================== */
+    .sheet-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .sheet-toggles-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .sheet-preview-stage {
+      background: #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      border: 1px solid #94a3b8;
+    }
+
+    .sheet-canvas-frame {
+      background: #ffffff;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.25);
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #sheetCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 62vh;
+      width: auto;
+      height: auto;
+    }
+
+    .sheet-meta-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .export-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 4px;
+    }
+
+    .export-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       NON-BLOCKING TOAST MESSAGE BOX (REPLACES ALERT)
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       EXACT 300 DPI PRINT STYLESHEET
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .app-header,
+      .editor-column,
+      .card-header,
+      .sheet-controls-grid,
+      .sheet-toggles-row,
+      .sheet-meta-bar,
+      .export-footer,
+      .toast {
+        display: none !important;
+      }
+
+      .workspace,
+      .card,
+      .card-body,
+      .sheet-preview-stage,
+      .sheet-canvas-frame {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+      }
+
+      #sheetCanvas {
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">ID</div>
+      <div>
+        <h1>Passport Photo Sheet Maker</h1>
+        <p>300 DPI Print Studio • 3.5×4.5 cm, 2×2″, Stamp • 4×6″ &amp; A4 Sheets • Offline</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="headerUploadBtn">
+        📁 Upload Photo
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="loadSampleBtn">
+        👤 Sample Portrait
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN TWO-COLUMN WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT COLUMN: PORTRAIT UPLOAD, INTERACTIVE CROP & TABBED STUDIO CONTROLS -->
+    <section class="card editor-column" aria-label="Portrait Editor">
+      <div class="card-header">
+        <span class="card-title">1. Crop &amp; Studio Adjustments</span>
+        <span class="badge-pill" id="tileSpecBadge">3.5 × 4.5 cm (413 × 531 px)</span>
+      </div>
+
+      <div class="card-body">
+        <!-- Hidden File Input -->
+        <input type="file" id="fileInput" accept="image/*" style="display: none;" />
+
+        <!-- Drag & Drop / Upload Bar -->
+        <div class="upload-bar">
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload portrait photo">
+            <div class="dropzone-icon">📷</div>
+            <div class="dropzone-text">
+              <div class="dropzone-title" id="dropzoneTitle">Click to Upload or Drop Photo Here</div>
+              <div class="dropzone-sub">JPG, PNG, WebP • Processed 100% locally in browser</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Biometric Crop Preview Canvas -->
+        <div class="crop-stage-wrapper">
+          <div class="crop-canvas-holder" id="cropCanvasHolder">
+            <canvas id="cropCanvas" width="413" height="531" aria-label="Interactive passport crop preview"></canvas>
+          </div>
+          <div class="crop-hint" id="cropHintText">
+            Drag image to pan • Scroll wheel to zoom • Align eyes &amp; chin with guides
+          </div>
+        </div>
+
+        <!-- 4 Studio Control Tabs -->
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="posTab">
+            Position &amp; Tilt
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="bgTab">
+            BG &amp; Portrait
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sizeTab">
+            Photo Size
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="colorTab">
+            Light &amp; Color
+          </button>
+        </div>
+
+        <!-- TAB 1: POSITION & TILT -->
+        <div class="tab-pane active" id="posTab" role="tabpanel">
+          <!-- Zoom Slider -->
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="zoomSlider">Zoom</label>
+              <span class="slider-val" id="zoomVal">1.00× (100%)</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="zoomDownBtn" aria-label="Zoom out">−</button>
+              <input type="range" id="zoomSlider" min="50" max="400" step="1" value="100" />
+              <button type="button" class="nudge-btn" id="zoomUpBtn" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+
+          <!-- Horizontal Pan (X) Slider -->
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="panXSlider">Horizontal Pan (X)</label>
+              <span class="slider-val" id="panXVal">0 px</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="panXLeftBtn" aria-label="Pan left">◀</button>
+              <input type="range" id="panXSlider" min="-400" max="400" step="1" value="0" />
+              <button type="button" class="nudge-btn" id="panXRightBtn" aria-label="Pan right">▶</button>
+            </div>
+          </div>
+
+          <!-- Vertical Pan (Y) Slider -->
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="panYSlider">Vertical Pan (Y)</label>
+              <span class="slider-val" id="panYVal">0 px</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="panYUpBtn" aria-label="Pan up">▲</button>
+              <input type="range" id="panYSlider" min="-400" max="400" step="1" value="0" />
+              <button type="button" class="nudge-btn" id="panYDownBtn" aria-label="Pan down">▼</button>
+            </div>
+          </div>
+
+          <!-- Fine Tilt Slider -->
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="tiltSlider">Fine Tilt / Straighten</label>
+              <span class="slider-val" id="tiltVal">0.0°</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="tiltLeftBtn" aria-label="Tilt counter-clockwise">↺</button>
+              <input type="range" id="tiltSlider" min="-15" max="15" step="0.1" value="0" />
+              <button type="button" class="nudge-btn" id="tiltRightBtn" aria-label="Tilt clockwise">↻</button>
+            </div>
+          </div>
+
+          <!-- Rotate 90, Flip & Center Buttons -->
+          <div class="btn-group-row">
+            <button type="button" class="btn btn-secondary btn-xs" id="rotLeft90Btn">↺ 90°</button>
+            <button type="button" class="btn btn-secondary btn-xs" id="rotRight90Btn">↻ 90°</button>
+            <button type="button" class="btn btn-secondary btn-xs" id="flipHBtn">⇄ Flip</button>
+            <button type="button" class="btn btn-secondary btn-xs" id="centerResetBtn">Center</button>
+          </div>
+
+          <!-- Biometric Overlay Guide Toggle -->
+          <label class="checkbox-row" for="guidesToggle">
+            <span>Show Biometric Head, Eye &amp; Chin Guides</span>
+            <input type="checkbox" id="guidesToggle" checked />
+          </label>
+        </div>
+
+        <!-- TAB 2: STUDIO BACKGROUND & PORTRAIT POLISH -->
+        <div class="tab-pane" id="bgTab" role="tabpanel">
+          <!-- One-Click Auto Off-White Background Replacement -->
+          <div class="studio-panel-box">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="autoBgBtn" style="flex: 1;">
+                ✨ Auto Off-White BG
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="restoreBgBtn">
+                Original BG
+              </button>
+            </div>
+
+            <!-- Background Edge Tolerance Slider -->
+            <div class="slider-row">
+              <div class="slider-label-bar">
+                <label for="bgToleranceSlider">Background Sensitivity</label>
+                <span class="slider-val" id="bgToleranceVal">36</span>
+              </div>
+              <input type="range" id="bgToleranceSlider" min="12" max="85" step="1" value="36" />
+            </div>
+
+            <!-- Studio Backdrop Swatches -->
+            <div class="slider-label-bar">
+              <span>Studio Backdrop Color</span>
+              <span class="slider-val" id="bgColorHexVal">#F6F5F0</span>
+            </div>
+            <div class="swatch-row" id="swatchRow">
+              <button type="button" class="swatch-btn active" data-color="#F6F5F0" title="Off-White (#F6F5F0)" style="background: #F6F5F0;"></button>
+              <button type="button" class="swatch-btn" data-color="#FFFFFF" title="Pure White (#FFFFFF)" style="background: #FFFFFF;"></button>
+              <button type="button" class="swatch-btn" data-color="#FAF6EB" title="Warm Cream (#FAF6EB)" style="background: #FAF6EB;"></button>
+              <button type="button" class="swatch-btn" data-color="#ECEEF1" title="Soft Gray (#ECEEF1)" style="background: #ECEEF1;"></button>
+              <button type="button" class="swatch-btn" data-color="#D8EAF8" title="Light Blue (#D8EAF8)" style="background: #D8EAF8;"></button>
+              <input type="color" id="customBgColorPicker" value="#F6F5F0" title="Custom studio backdrop color" style="width: 30px; height: 28px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; padding: 1px;" />
+            </div>
+          </div>
+
+          <!-- Manual Touch-Up Brush -->
+          <div class="studio-panel-box">
+            <div class="slider-label-bar">
+              <span>Manual Hair &amp; Shoulder Touch-Up</span>
+              <button type="button" class="btn btn-secondary btn-xs" id="undoBrushBtn">Undo Stroke</button>
+            </div>
+            <div class="brush-mode-row" id="brushModeRow">
+              <button type="button" class="mode-pill active" data-mode="pan">✋ Pan Mode</button>
+              <button type="button" class="mode-pill" data-mode="keep">🖌️ Keep Person</button>
+              <button type="button" class="mode-pill" data-mode="erase">🧹 Erase BG</button>
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-bar">
+                <label for="brushSizeSlider">Brush Radius</label>
+                <span class="slider-val" id="brushSizeVal">22 px</span>
+              </div>
+              <input type="range" id="brushSizeSlider" min="6" max="60" step="1" value="22" />
+            </div>
+          </div>
+
+          <!-- Portrait Studio Polish (Fill Light & Skin Tone Balance) -->
+          <div class="studio-panel-box">
+            <label class="checkbox-row" for="studioPolishToggle" style="padding: 5px 8px;">
+              <span>Portrait Studio Polish (Fill Light &amp; Skin Tone)</span>
+              <input type="checkbox" id="studioPolishToggle" />
+            </label>
+            <div class="slider-row">
+              <div class="slider-label-bar">
+                <label for="studioPolishSlider">Polish Intensity</label>
+                <span class="slider-val" id="studioPolishVal">45%</span>
+              </div>
+              <input type="range" id="studioPolishSlider" min="0" max="100" step="1" value="45" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PHOTO SIZE PRESETS -->
+        <div class="tab-pane" id="sizeTab" role="tabpanel">
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset-btn active" data-preset="35x45">
+              <div class="preset-name">3.5 × 4.5 cm</div>
+              <div class="preset-meta">413 × 531 px • India / EU / UK</div>
+            </button>
+            <button type="button" class="preset-btn" data-preset="2x2in">
+              <div class="preset-name">2 × 2 inch (51×51 mm)</div>
+              <div class="preset-meta">600 × 600 px • US / OCI Visa</div>
+            </button>
+            <button type="button" class="preset-btn" data-preset="35x35">
+              <div class="preset-name">3.5 × 3.5 cm</div>
+              <div class="preset-meta">413 × 413 px • Square ID</div>
+            </button>
+            <button type="button" class="preset-btn" data-preset="stamp">
+              <div class="preset-name">2.5 × 3.5 cm Stamp</div>
+              <div class="preset-meta">295 × 413 px • Mini / Stamp</div>
+            </button>
+            <button type="button" class="preset-btn" data-preset="custom" style="grid-column: span 2;">
+              <div class="preset-name">Custom Dimensions (mm)</div>
+              <div class="preset-meta">Enter any width &amp; height between 15 mm and 100 mm</div>
+            </button>
+          </div>
+
+          <div class="custom-size-row" id="customSizeRow">
+            <div class="field-group">
+              <label for="customWidthMm">Width (mm)</label>
+              <input type="number" id="customWidthMm" min="15" max="100" step="0.5" value="35" />
+            </div>
+            <div class="field-group">
+              <label for="customHeightMm">Height (mm)</label>
+              <input type="number" id="customHeightMm" min="15" max="100" step="0.5" value="45" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: LIGHT & COLOR ADJUSTMENTS -->
+        <div class="tab-pane" id="colorTab" role="tabpanel">
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="brightnessSlider">Brightness</label>
+              <span class="slider-val" id="brightnessVal">100%</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="brightDownBtn" aria-label="Decrease brightness">−</button>
+              <input type="range" id="brightnessSlider" min="50" max="150" step="1" value="100" />
+              <button type="button" class="nudge-btn" id="brightUpBtn" aria-label="Increase brightness">+</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="contrastSlider">Contrast</label>
+              <span class="slider-val" id="contrastVal">100%</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="contrastDownBtn" aria-label="Decrease contrast">−</button>
+              <input type="range" id="contrastSlider" min="50" max="150" step="1" value="100" />
+              <button type="button" class="nudge-btn" id="contrastUpBtn" aria-label="Increase contrast">+</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-bar">
+              <label for="saturationSlider">Saturation</label>
+              <span class="slider-val" id="saturationVal">100%</span>
+            </div>
+            <div class="slider-input-wrap">
+              <button type="button" class="nudge-btn" id="satDownBtn" aria-label="Decrease saturation">−</button>
+              <input type="range" id="saturationSlider" min="0" max="150" step="1" value="100" />
+              <button type="button" class="nudge-btn" id="satUpBtn" aria-label="Increase saturation">+</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" id="resetColorBtn">
+            Reset Light &amp; Color
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: PRINT SHEET CONFIGURATION, LIVE PREVIEW & EXPORT -->
+    <section class="card" aria-label="300 DPI Print Sheet Preview">
+      <div class="card-header">
+        <span class="card-title">2. 300 DPI Print Sheet Layout</span>
+        <span class="badge-pill" id="sheetSpecBadge">6 × 4 in • 1800 × 1200 px</span>
+      </div>
+
+      <div class="card-body">
+        <!-- Sheet Preset, Alignment & Photo Count Controls -->
+        <div class="sheet-controls-grid">
+          <div class="field-group">
+            <label for="sheetPresetSelect">Paper Sheet Size (300 DPI)</label>
+            <select id="sheetPresetSelect">
+              <option value="6x4">6 × 4 in Landscape (1800×1200)</option>
+              <option value="4x6">4 × 6 in Portrait (1200×1800)</option>
+              <option value="a4p">A4 Portrait (2480×3508 • 10mm margin)</option>
+              <option value="a4l">A4 Landscape (3508×2480 • 10mm margin)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="gridAlignSelect">Grid Alignment</label>
+            <select id="gridAlignSelect">
+              <option value="center">Centered on Sheet</option>
+              <option value="topleft">Top-Left (Save Paper on A4)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="photoCountSelect">Number of Photos</label>
+            <select id="photoCountSelect"></select>
+          </div>
+
+          <div class="slider-row" style="justify-content: center;">
+            <div class="slider-label-bar">
+              <label for="spacingSlider">Photo Spacing</label>
+              <span class="slider-val" id="spacingVal">2.0 mm</span>
+            </div>
+            <input type="range" id="spacingSlider" min="0" max="6" step="0.5" value="2" />
+          </div>
+        </div>
+
+        <!-- Cut Lines & Corner Crop Marks Toggles -->
+        <div class="sheet-toggles-row">
+          <label class="checkbox-row" for="cutLinesToggle">
+            <span>Photo Border / Cut Lines</span>
+            <input type="checkbox" id="cutLinesToggle" checked />
+          </label>
+          <label class="checkbox-row" for="cropMarksToggle">
+            <span>Corner Scissors Crop Marks</span>
+            <input type="checkbox" id="cropMarksToggle" checked />
+          </label>
+        </div>
+
+        <!-- Live 300 DPI Sheet Canvas Stage -->
+        <div class="sheet-preview-stage">
+          <div class="sheet-canvas-frame">
+            <canvas id="sheetCanvas" width="1800" height="1200" aria-label="300 DPI Print Sheet Canvas"></canvas>
+          </div>
+          <div class="sheet-meta-bar" id="sheetMetaBar">
+            <span>Grid: 4 × 2 (8 photos)</span>
+            <span>Tile: 35.0 × 45.0 mm (413 × 531 px)</span>
+            <span>Resolution: 300 DPI</span>
+          </div>
+        </div>
+
+        <!-- Download & Print Actions -->
+        <div class="export-footer">
+          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
+            Print at 100% / Actual Size (disable "Fit to Page")
+          </span>
+          <div class="export-buttons">
+            <button type="button" class="btn btn-accent" id="downloadJpgBtn">
+              ⬇ Download 300 DPI JPG
+            </button>
+            <button type="button" class="btn btn-secondary" id="downloadPngBtn">
+              ⬇ Download PNG
+            </button>
+            <button type="button" class="btn btn-primary" id="printSheetBtn">
+              🖨 Print Sheet
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ========================================================================
+      // CONSTANTS & PRESETS (EXACT 300 DPI: 1 INCH = 300 PX, 1 MM = 11.811 PX)
+      // ========================================================================
+      const DPI = 300;
+      const PX_PER_MM = DPI / 25.4;
+
+      const SIZE_PRESETS = {
+        "35x45": { widthMm: 35, heightMm: 45, label: "3.5 × 4.5 cm" },
+        "2x2in": { widthMm: 50.8, heightMm: 50.8, label: "2 × 2 inch (51×51 mm)" },
+        "35x35": { widthMm: 35, heightMm: 35, label: "3.5 × 3.5 cm" },
+        "stamp": { widthMm: 25, heightMm: 35, label: "2.5 × 3.5 cm Stamp" },
+        "custom": { widthMm: 35, heightMm: 45, label: "Custom Size" },
+      };
+
+      const SHEET_PRESETS = {
+        "6x4": {
+          widthPx: 1800,
+          heightPx: 1200,
+          marginMm: 3,
+          label: "6 × 4 in Landscape",
+          pageCss: "6in 4in",
+        },
+        "4x6": {
+          widthPx: 1200,
+          heightPx: 1800,
+          marginMm: 3,
+          label: "4 × 6 in Portrait",
+          pageCss: "4in 6in",
+        },
+        "a4p": {
+          widthPx: 2480,
+          heightPx: 3508,
+          marginMm: 10,
+          label: "A4 Portrait (210×297 mm)",
+          pageCss: "A4 portrait",
+        },
+        "a4l": {
+          widthPx: 3508,
+          heightPx: 2480,
+          marginMm: 10,
+          label: "A4 Landscape (297×210 mm)",
+          pageCss: "A4 landscape",
+        },
+      };
+
+      // ========================================================================
+      // APPLICATION STATE
+      // ========================================================================
+      const state = {
+        image: null, // Normalized offscreen HTMLCanvasElement (max 2400px)
+        processedCanvas: null, // Image after BG removal & studio polish
+        manualMaskCanvas: null, // Manual keep/erase mask at native image resolution
+        maskUndoStack: [],
+
+        // Photo dimensions (default 3.5 x 4.5 cm at 300 DPI = 413 x 531 px)
+        presetKey: "35x45",
+        widthMm: 35,
+        heightMm: 45,
+        tileW: Math.round(35 * PX_PER_MM),
+        tileH: Math.round(45 * PX_PER_MM),
+
+        // Framing & orientation
+        baseScale: 1,
+        zoom: 1.0,
+        panX: 0,
+        panY: 0,
+        tiltDeg: 0,
+        quarterTurns: 0,
+        flipH: false,
+        showGuides: true,
+
+        // Studio Background & Portrait Polish
+        bgRemoved: false,
+        bgColor: "#F6F5F0",
+        bgTolerance: 36,
+        brushMode: "pan", // "pan" | "keep" | "erase"
+        brushSize: 22,
+        studioPolish: false,
+        polishIntensity: 45,
+
+        // Light & Color
+        brightness: 100,
+        contrast: 100,
+        saturation: 100,
+
+        // Print Sheet Layout
+        sheetKey: "6x4",
+        gridAlign: "center",
+        spacingMm: 2.0,
+        photoCountMode: "max",
+        photoCount: 8,
+        showCutLines: true,
+        showCropMarks: true,
+      };
+
+      // ========================================================================
+      // DOM REFERENCES
+      // ========================================================================
+      const els = {
+        fileInput: document.getElementById("fileInput"),
+        headerUploadBtn: document.getElementById("headerUploadBtn"),
+        loadSampleBtn: document.getElementById("loadSampleBtn"),
+        dropzone: document.getElementById("dropzone"),
+        dropzoneTitle: document.getElementById("dropzoneTitle"),
+        cropCanvas: document.getElementById("cropCanvas"),
+        cropHintText: document.getElementById("cropHintText"),
+        sheetCanvas: document.getElementById("sheetCanvas"),
+        tileSpecBadge: document.getElementById("tileSpecBadge"),
+        sheetSpecBadge: document.getElementById("sheetSpecBadge"),
+        sheetMetaBar: document.getElementById("sheetMetaBar"),
+        dynamicPrintStyle: document.getElementById("dynamicPrintStyle"),
+        toast: document.getElementById("toast"),
+
+        // Position & Tilt
+        zoomSlider: document.getElementById("zoomSlider"),
+        zoomVal: document.getElementById("zoomVal"),
+        panXSlider: document.getElementById("panXSlider"),
+        panXVal: document.getElementById("panXVal"),
+        panYSlider: document.getElementById("panYSlider"),
+        panYVal: document.getElementById("panYVal"),
+        tiltSlider: document.getElementById("tiltSlider"),
+        tiltVal: document.getElementById("tiltVal"),
+        guidesToggle: document.getElementById("guidesToggle"),
+
+        // BG & Portrait
+        autoBgBtn: document.getElementById("autoBgBtn"),
+        restoreBgBtn: document.getElementById("restoreBgBtn"),
+        bgToleranceSlider: document.getElementById("bgToleranceSlider"),
+        bgToleranceVal: document.getElementById("bgToleranceVal"),
+        bgColorHexVal: document.getElementById("bgColorHexVal"),
+        swatchRow: document.getElementById("swatchRow"),
+        customBgColorPicker: document.getElementById("customBgColorPicker"),
+        brushModeRow: document.getElementById("brushModeRow"),
+        brushSizeSlider: document.getElementById("brushSizeSlider"),
+        brushSizeVal: document.getElementById("brushSizeVal"),
+        undoBrushBtn: document.getElementById("undoBrushBtn"),
+        studioPolishToggle: document.getElementById("studioPolishToggle"),
+        studioPolishSlider: document.getElementById("studioPolishSlider"),
+        studioPolishVal: document.getElementById("studioPolishVal"),
+
+        // Photo Size
+        presetGrid: document.getElementById("presetGrid"),
+        customSizeRow: document.getElementById("customSizeRow"),
+        customWidthMm: document.getElementById("customWidthMm"),
+        customHeightMm: document.getElementById("customHeightMm"),
+
+        // Light & Color
+        brightnessSlider: document.getElementById("brightnessSlider"),
+        brightnessVal: document.getElementById("brightnessVal"),
+        contrastSlider: document.getElementById("contrastSlider"),
+        contrastVal: document.getElementById("contrastVal"),
+        saturationSlider: document.getElementById("saturationSlider"),
+        saturationVal: document.getElementById("saturationVal"),
+
+        // Sheet Controls
+        sheetPresetSelect: document.getElementById("sheetPresetSelect"),
+        gridAlignSelect: document.getElementById("gridAlignSelect"),
+        photoCountSelect: document.getElementById("photoCountSelect"),
+        spacingSlider: document.getElementById("spacingSlider"),
+        spacingVal: document.getElementById("spacingVal"),
+        cutLinesToggle: document.getElementById("cutLinesToggle"),
+        cropMarksToggle: document.getElementById("cropMarksToggle"),
+
+        // Export
+        downloadJpgBtn: document.getElementById("downloadJpgBtn"),
+        downloadPngBtn: document.getElementById("downloadPngBtn"),
+        printSheetBtn: document.getElementById("printSheetBtn"),
+      };
+
+      const cropCtx = els.cropCanvas.getContext("2d");
+      const sheetCtx = els.sheetCanvas.getContext("2d");
+      const tileBuffer = document.createElement("canvas");
+      const tileCtx = tileBuffer.getContext("2d");
+
+      let toastTimer = null;
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove("show");
+        }, 3200);
+      }
+
+      // ========================================================================
+      // BUILT-IN OFFLINE SAMPLE PORTRAIT GENERATOR
+      // ========================================================================
+      function createSamplePortrait() {
+        const w = 900;
+        const h = 1150;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+
+        // Soft studio light-blue/gray gradient wall background (ideal for demonstrating Auto Off-White BG)
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, "#cfdbe8");
+        bgGrad.addColorStop(1, "#b8c7d9");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle studio vignette
+        const radGrad = ctx.createRadialGradient(w * 0.5, h * 0.42, 80, w * 0.5, h * 0.45, w * 0.72);
+        radGrad.addColorStop(0, "rgba(255,255,255,0.28)");
+        radGrad.addColorStop(1, "rgba(30,41,59,0.12)");
+        ctx.fillStyle = radGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Shoulders & Formal Dark Navy Blazer
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.12, h);
+        ctx.quadraticCurveTo(w * 0.16, h * 0.76, w * 0.36, h * 0.72);
+        ctx.lineTo(w * 0.64, h * 0.72);
+        ctx.quadraticCurveTo(w * 0.84, h * 0.76, w * 0.88, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp White Dress Shirt Collar V-neck
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.38, h * 0.72);
+        ctx.lineTo(w * 0.50, h * 0.94);
+        ctx.lineTo(w * 0.62, h * 0.72);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tie
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.47, h * 0.79);
+        ctx.lineTo(w * 0.53, h * 0.79);
+        ctx.lineTo(w * 0.52, h * 0.98);
+        ctx.lineTo(w * 0.48, h * 0.98);
+        ctx.closePath();
+        ctx.fill();
+
+        // Neck
+        ctx.fillStyle = "#dfb18c";
+        ctx.beginPath();
+        ctx.roundRect(w * 0.425, h * 0.58, w * 0.15, h * 0.18, 28);
+        ctx.fill();
+
+        // Neck shadow under chin
+        ctx.fillStyle = "rgba(146, 94, 62, 0.25)";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.63, w * 0.075, h * 0.03, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ears
+        ctx.fillStyle = "#e3b692";
+        ctx.beginPath();
+        ctx.ellipse(w * 0.315, h * 0.455, 22, 42, -0.08, 0, Math.PI * 2);
+        ctx.ellipse(w * 0.685, h * 0.455, 22, 42, 0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head / Face Oval
+        const skinGrad = ctx.createRadialGradient(w * 0.47, h * 0.40, 30, w * 0.5, h * 0.45, 220);
+        skinGrad.addColorStop(0, "#f3ccb0");
+        skinGrad.addColorStop(1, "#dfad87");
+        ctx.fillStyle = skinGrad;
+        ctx.beginPath();
+        ctx.ellipse(w * 0.5, h * 0.445, w * 0.175, h * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair (Clean side-parted dark brown hair)
+        ctx.fillStyle = "#271c19";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.32, h * 0.43);
+        ctx.quadraticCurveTo(w * 0.30, h * 0.20, w * 0.50, h * 0.19);
+        ctx.quadraticCurveTo(w * 0.70, h * 0.20, w * 0.68, h * 0.43);
+        ctx.quadraticCurveTo(w * 0.67, h * 0.30, w * 0.54, h * 0.28);
+        ctx.quadraticCurveTo(w * 0.38, h * 0.27, w * 0.32, h * 0.43);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyebrows
+        ctx.strokeStyle = "#2b1e1a";
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(w * 0.375, h * 0.395);
+        ctx.quadraticCurveTo(w * 0.42, h * 0.382, w * 0.455, h * 0.395);
+        ctx.moveTo(w * 0.545, h * 0.395);
+        ctx.quadraticCurveTo(w * 0.58, h * 0.382, w * 0.625, h * 0.395);
+        ctx.stroke();
+
+        // Eyes (Aligned right around 44% height for biometric guide demonstration)
+        [w * 0.418, w * 0.582].forEach((ex) => {
+          const ey = h * 0.435;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 23, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#2c1e16";
+          ctx.beginPath();
+          ctx.arc(ex, ey, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(ex - 3, ey - 3, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Nose Bridge & Tip
+        ctx.strokeStyle = "rgba(154, 102, 70, 0.55)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.50, h * 0.43);
+        ctx.lineTo(w * 0.49, h * 0.515);
+        ctx.quadraticCurveTo(w * 0.50, h * 0.528, w * 0.52, h * 0.518);
+        ctx.stroke();
+
+        // Gentle Neutral-Friendly Smile
+        ctx.strokeStyle = "#9c5a4c";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.445, h * 0.575);
+        ctx.quadraticCurveTo(w * 0.50, h * 0.592, w * 0.555, h * 0.575);
+        ctx.stroke();
+
+        els.dropzoneTitle.textContent = "Sample Portrait Active — Click to Upload Your Photo";
+        loadNewImage(c, true);
+      }
+
+      // ========================================================================
+      // BACKGROUND REMOVAL, EDGE REFINEMENT & PORTRAIT POLISH PIPELINE
+      // ========================================================================
+      function initManualMask(w, h) {
+        const safeW = Math.max(1, Math.round(w));
+        const safeH = Math.max(1, Math.round(h));
+        const c = document.createElement("canvas");
+        c.width = safeW;
+        c.height = safeH;
+        const mctx = c.getContext("2d");
+        // RGB(128,128,128) = neutral; R=255 = force keep; R=0 = force erase
+        mctx.fillStyle = "rgb(128, 128, 128)";
+        mctx.fillRect(0, 0, safeW, safeH);
+        state.manualMaskCanvas = c;
+        state.maskUndoStack = [];
+      }
+
+      function saveMaskUndoSnapshot() {
+        if (!state.manualMaskCanvas) return;
+        const snap = document.createElement("canvas");
+        snap.width = state.manualMaskCanvas.width;
+        snap.height = state.manualMaskCanvas.height;
+        snap.getContext("2d").drawImage(state.manualMaskCanvas, 0, 0);
+        state.maskUndoStack.push(snap);
+        if (state.maskUndoStack.length > 15) {
+          state.maskUndoStack.shift();
+        }
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const num = parseInt(clean, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255,
+        };
+      }
+
+      /**
+       * Rebuilds `state.processedCanvas` at native normalized source resolution:
+       * 1. Multi-seed border flood-fill + Sobel edge barrier + center face/torso protection
+       * 2. Manual Keep/Erase brush mask override
+       * 3. 3x3 alpha feathering + border color decontamination against chosen studio backdrop
+       * 4. Optional Portrait Studio Polish (fill-light lift + warm skin tone balance)
+       */
+      function rebuildProcessedPortrait() {
+        if (!state.image) return;
+        const w = state.image.width;
+        const h = state.image.height;
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const octx = outCanvas.getContext("2d");
+        octx.drawImage(state.image, 0, 0, w, h);
+
+        if (!state.bgRemoved && !state.studioPolish) {
+          state.processedCanvas = outCanvas;
+          return;
+        }
+
+        const imgData = octx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const totalPixels = w * h;
+
+        if (state.bgRemoved) {
+          // Compute luminance & Sobel edge magnitude for barrier protection
+          const lum = new Float32Array(totalPixels);
+          for (let i = 0; i < totalPixels; i++) {
+            const p = i * 4;
+            lum[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          }
+
+          const edgeMag = new Float32Array(totalPixels);
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const gx =
+                -lum[idx - w - 1] + lum[idx - w + 1] -
+                2 * lum[idx - 1] + 2 * lum[idx + 1] -
+                lum[idx + w - 1] + lum[idx + w + 1];
+              const gy =
+                -lum[idx - w - 1] - 2 * lum[idx - w] - lum[idx - w + 1] +
+                lum[idx + w - 1] + 2 * lum[idx + w] + lum[idx + w + 1];
+              edgeMag[idx] = Math.min(255, Math.hypot(gx, gy) * 0.25);
+            }
+          }
+
+          // Sample border pixels around top, left, and right edges (avoid bottom center shoulders)
+          const borderSamples = [];
+          const step = Math.max(1, Math.floor(Math.min(w, h) / 48));
+          for (let x = 0; x < w; x += step) {
+            borderSamples.push(x); // Top row
+          }
+          for (let y = 0; y < Math.floor(h * 0.85); y += step) {
+            borderSamples.push(y * w); // Left edge
+            borderSamples.push(y * w + (w - 1)); // Right edge
+          }
+
+          // Flood-fill BFS from border seeds
+          const visited = new Uint8Array(totalPixels);
+          const isBg = new Uint8Array(totalPixels);
+          const queue = new Int32Array(totalPixels);
+          let head = 0;
+          let tail = 0;
+
+          const tol = state.bgTolerance;
+          const tolSq = tol * tol * 3;
+          const stepTolSq = Math.max(160, (tol * 0.62) * (tol * 0.62) * 3);
+
+          // Center oval protection mask (protects face & upper torso from accidental leak)
+          const cx = w * 0.5;
+          const cy = h * 0.54;
+          const rx = w * 0.21;
+          const ry = h * 0.32;
+
+          for (let s = 0; s < borderSamples.length; s++) {
+            const seedIdx = borderSamples[s];
+            if (visited[seedIdx]) continue;
+            visited[seedIdx] = 1;
+            isBg[seedIdx] = 1;
+            queue[tail++] = seedIdx;
+
+            const sp = seedIdx * 4;
+            const sr = data[sp];
+            const sg = data[sp + 1];
+            const sb = data[sp + 2];
+
+            while (head < tail) {
+              const curr = queue[head++];
+              const cxPos = curr % w;
+              const cyPos = (curr - cxPos) / w;
+              const cp = curr * 4;
+              const cr = data[cp];
+              const cg = data[cp + 1];
+              const cb = data[cp + 2];
+
+              // 4-connected neighbors
+              const neighbors = [
+                cxPos > 0 ? curr - 1 : -1,
+                cxPos < w - 1 ? curr + 1 : -1,
+                cyPos > 0 ? curr - w : -1,
+                cyPos < h - 1 ? curr + w : -1,
+              ];
+
+              for (let n = 0; n < 4; n++) {
+                const nIdx = neighbors[n];
+                if (nIdx < 0 || visited[nIdx]) continue;
+
+                const nx = nIdx % w;
+                const ny = (nIdx - nx) / w;
+
+                // Protected inner core check
+                const normDist = ((nx - cx) * (nx - cx)) / (rx * rx) + ((ny - cy) * (ny - cy)) / (ry * ry);
+                if (normDist < 0.72) continue;
+
+                const np = nIdx * 4;
+                const nr = data[np];
+                const ng = data[np + 1];
+                const nb = data[np + 2];
+
+                const drSeed = nr - sr;
+                const dgSeed = ng - sg;
+                const dbSeed = nb - sb;
+                const distSeedSq = drSeed * drSeed + dgSeed * dgSeed + dbSeed * dbSeed;
+
+                const drStep = nr - cr;
+                const dgStep = ng - cg;
+                const dbStep = nb - cb;
+                const distStepSq = drStep * drStep + dgStep * dgStep + dbStep * dbStep;
+
+                const edgePenalty = edgeMag[nIdx] > 38 ? 2.4 : 1.0;
+
+                if (distSeedSq * edgePenalty <= tolSq && distStepSq * edgePenalty <= stepTolSq) {
+                  visited[nIdx] = 1;
+                  isBg[nIdx] = 1;
+                  queue[tail++] = nIdx;
+                }
+              }
+            }
+          }
+
+          // Apply manual brush override mask
+          let maskData = null;
+          if (state.manualMaskCanvas) {
+            maskData = state.manualMaskCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+          }
+
+          const alpha = new Float32Array(totalPixels);
+          for (let i = 0; i < totalPixels; i++) {
+            let a = isBg[i] ? 0.0 : 1.0;
+            if (maskData) {
+              const mVal = maskData[i * 4];
+              if (mVal > 200) a = 1.0; // Keep Person
+              else if (mVal < 55) a = 0.0; // Erase BG
+            }
+            alpha[i] = a;
+          }
+
+          // 3x3 Feathering for smooth hair/shoulder edge transitions
+          const smoothAlpha = new Float32Array(alpha);
+          for (let y = 1; y < h - 1; y++) {
+            for (let x = 1; x < w - 1; x++) {
+              const idx = y * w + x;
+              const sum =
+                alpha[idx - w - 1] + alpha[idx - w] + alpha[idx - w + 1] +
+                alpha[idx - 1] + alpha[idx] * 2 + alpha[idx + 1] +
+                alpha[idx + w - 1] + alpha[idx + w] + alpha[idx + w + 1];
+              smoothAlpha[idx] = sum / 10.0;
+            }
+          }
+
+          // Composite onto selected studio backdrop color with edge decontamination
+          const bgRgb = hexToRgb(state.bgColor);
+          for (let i = 0; i < totalPixels; i++) {
+            const p = i * 4;
+            const a = smoothAlpha[i];
+            if (a <= 0.01) {
+              data[p] = bgRgb.r;
+              data[p + 1] = bgRgb.g;
+              data[p + 2] = bgRgb.b;
+              data[p + 3] = 255;
+            } else if (a < 0.99) {
+              // Edge decontamination: blend cleanly toward studio backdrop
+              const blendA = Math.pow(a, 1.15);
+              data[p] = Math.round(data[p] * blendA + bgRgb.r * (1 - blendA));
+              data[p + 1] = Math.round(data[p + 1] * blendA + bgRgb.g * (1 - blendA));
+              data[p + 2] = Math.round(data[p + 2] * blendA + bgRgb.b * (1 - blendA));
+              data[p + 3] = 255;
+            }
+          }
+        }
+
+        // Optional Portrait Studio Polish (soft shadow fill-light + warm skin tone lift)
+        if (state.studioPolish && state.polishIntensity > 0) {
+          const strength = state.polishIntensity / 100;
+          for (let i = 0; i < totalPixels; i++) {
+            const p = i * 4;
+            let r = data[p] / 255;
+            let g = data[p + 1] / 255;
+            let b = data[p + 2] / 255;
+
+            // Lift midtones/shadows gently while protecting bright highlights
+            const lumVal = 0.299 * r + 0.587 * g + 0.114 * b;
+            const shadowWeight = Math.max(0, 1 - lumVal * 1.15);
+            const lift = shadowWeight * 0.18 * strength;
+
+            r = Math.min(1, r + lift + 0.025 * strength);
+            g = Math.min(1, g + lift + 0.012 * strength);
+            b = Math.min(1, b + lift * 0.85);
+
+            data[p] = Math.round(r * 255);
+            data[p + 1] = Math.round(g * 255);
+            data[p + 2] = Math.round(b * 255);
+          }
+        }
+
+        octx.putImageData(imgData, 0, 0);
+        state.processedCanvas = outCanvas;
+      }
+
+      // ========================================================================
+      // DIMENSION, SCALE & SHEET GRID CALCULATIONS
+      // ========================================================================
+      function recalculateBaseScale() {
+        if (!state.image) return;
+        const imgW = state.image.width;
+        const imgH = state.image.height;
+        const isSwapped = Math.abs(state.quarterTurns) % 2 === 1;
+        const effW = isSwapped ? imgH : imgW;
+        const effH = isSwapped ? imgW : imgH;
+        // Cover the passport tile by default so there are no empty bars
+        state.baseScale = Math.max(state.tileW / effW, state.tileH / effH);
+      }
+
+      function applyTileDimensions(widthMm, heightMm, labelText) {
+        state.widthMm = widthMm;
+        state.heightMm = heightMm;
+        state.tileW = Math.max(60, Math.round(widthMm * PX_PER_MM));
+        state.tileH = Math.max(60, Math.round(heightMm * PX_PER_MM));
+
+        els.tileSpecBadge.textContent = `${labelText} (${state.tileW} × ${state.tileH} px)`;
+        recalculateBaseScale();
+        updatePhotoCountOptions();
+        renderAll();
+      }
+
+      function computeSheetLayout() {
+        const sheet = SHEET_PRESETS[state.sheetKey];
+        const marginPx = Math.round(sheet.marginMm * PX_PER_MM);
+        const spacingPx = Math.round(state.spacingMm * PX_PER_MM);
+
+        const availW = sheet.widthPx - marginPx * 2;
+        const availH = sheet.heightPx - marginPx * 2;
+
+        const maxCols = Math.max(1, Math.floor((availW + spacingPx) / (state.tileW + spacingPx)));
+        const maxRows = Math.max(1, Math.floor((availH + spacingPx) / (state.tileH + spacingPx)));
+        const maxCapacity = maxCols * maxRows;
+
+        const targetCount =
+          state.photoCountMode === "max"
+            ? maxCapacity
+            : Math.max(1, Math.min(maxCapacity, state.photoCount));
+
+        return {
+          sheet,
+          marginPx,
+          spacingPx,
+          maxCols,
+          maxRows,
+          maxCapacity,
+          targetCount,
+        };
+      }
+
+      function updatePhotoCountOptions() {
+        const layout = computeSheetLayout();
+        const prevVal = els.photoCountSelect.value;
+        els.photoCountSelect.innerHTML = "";
+
+        const maxOpt = document.createElement("option");
+        maxOpt.value = "max";
+        maxOpt.textContent = `Max (${layout.maxCapacity} photos • ${layout.maxCols}×${layout.maxRows})`;
+        els.photoCountSelect.appendChild(maxOpt);
+
+        for (let i = 1; i <= layout.maxCapacity; i++) {
+          const opt = document.createElement("option");
+          opt.value = String(i);
+          opt.textContent = `${i} ${i === 1 ? "photo" : "photos"}`;
+          els.photoCountSelect.appendChild(opt);
+        }
+
+        if (state.photoCountMode === "max") {
+          els.photoCountSelect.value = "max";
+        } else {
+          const clamped = Math.min(layout.maxCapacity, parseInt(prevVal, 10) || layout.maxCapacity);
+          state.photoCount = clamped;
+          els.photoCountSelect.value = String(clamped);
+        }
+      }
+
+      function updateDynamicPrintPageSize() {
+        const sheet = SHEET_PRESETS[state.sheetKey];
+        els.dynamicPrintStyle.textContent = `@page { size: ${sheet.pageCss}; margin: 0; }`;
+        els.sheetSpecBadge.textContent = `${sheet.label} • ${sheet.widthPx} × ${sheet.heightPx} px`;
+      }
+
+      // ========================================================================
+      // RENDERING PIPELINE (TILE BUFFER, CROP PREVIEW & 300 DPI PRINT SHEET)
+      // ========================================================================
+      function applyColorAdjustmentsFallback(ctx, w, h) {
+        if (state.brightness === 100 && state.contrast === 100 && state.saturation === 100) return;
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const bFactor = state.brightness / 100;
+        const cFactor = state.contrast / 100;
+        const sFactor = state.saturation / 100;
+
+        for (let i = 0; i < d.length; i += 4) {
+          let r = d[i] * bFactor;
+          let g = d[i + 1] * bFactor;
+          let b = d[i + 2] * bFactor;
+
+          r = (r - 128) * cFactor + 128;
+          g = (g - 128) * cFactor + 128;
+          b = (b - 128) * cFactor + 128;
+
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          r = lum + (r - lum) * sFactor;
+          g = lum + (g - lum) * sFactor;
+          b = lum + (b - lum) * sFactor;
+
+          d[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+          d[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+          d[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function renderTileBuffer() {
+        const { tileW, tileH } = state;
+        if (tileBuffer.width !== tileW || tileBuffer.height !== tileH) {
+          tileBuffer.width = tileW;
+          tileBuffer.height = tileH;
+        }
+
+        tileCtx.save();
+        tileCtx.clearRect(0, 0, tileW, tileH);
+
+        // Fill studio backdrop color behind image
+        tileCtx.fillStyle = state.bgRemoved ? state.bgColor : "#ffffff";
+        tileCtx.fillRect(0, 0, tileW, tileH);
+
+        const drawSource = state.processedCanvas || state.image;
+        if (drawSource && drawSource.width > 0 && drawSource.height > 0) {
+          const totalScale = state.baseScale * state.zoom;
+          const totalAngleRad = ((state.quarterTurns * 90 + state.tiltDeg) * Math.PI) / 180;
+
+          tileCtx.save();
+          tileCtx.translate(tileW / 2 + state.panX, tileH / 2 + state.panY);
+          tileCtx.rotate(totalAngleRad);
+          if (state.flipH) {
+            tileCtx.scale(-1, 1);
+          }
+          tileCtx.scale(totalScale, totalScale);
+
+          const supportsFilter = typeof tileCtx.filter === "string";
+          if (supportsFilter) {
+            tileCtx.filter = `brightness(${state.brightness}%) contrast(${state.contrast}%) saturate(${state.saturation}%)`;
+          }
+
+          tileCtx.imageSmoothingEnabled = true;
+          tileCtx.imageSmoothingQuality = "high";
+          tileCtx.drawImage(
+            drawSource,
+            -drawSource.width / 2,
+            -drawSource.height / 2,
+            drawSource.width,
+            drawSource.height
+          );
+          tileCtx.restore();
+
+          if (!supportsFilter) {
+            applyColorAdjustmentsFallback(tileCtx, tileW, tileH);
+          }
+        }
+
+        tileCtx.restore();
+      }
+
+      function renderCropPreview() {
+        const { tileW, tileH } = state;
+        if (els.cropCanvas.width !== tileW || els.cropCanvas.height !== tileH) {
+          els.cropCanvas.width = tileW;
+          els.cropCanvas.height = tileH;
+        }
+
+        cropCtx.clearRect(0, 0, tileW, tileH);
+        cropCtx.drawImage(tileBuffer, 0, 0, tileW, tileH);
+
+        if (!state.showGuides) return;
+
+        cropCtx.save();
+        const cx = tileW / 2;
+        const topCrownY = tileH * 0.11;
+        const eyeLineY = tileH * 0.44;
+        const chinLineY = tileH * 0.80;
+        const ovalCenterY = (topCrownY + chinLineY) / 2;
+        const ovalRx = tileW * 0.31;
+        const ovalRy = (chinLineY - topCrownY) / 2;
+
+        // Vertical center axis
+        cropCtx.strokeStyle = "rgba(37, 99, 235, 0.55)";
+        cropCtx.lineWidth = Math.max(1.5, tileW * 0.004);
+        cropCtx.setLineDash([6, 6]);
+        cropCtx.beginPath();
+        cropCtx.moveTo(cx, 0);
+        cropCtx.lineTo(cx, tileH);
+        cropCtx.stroke();
+
+        // Biometric Head Oval
+        cropCtx.strokeStyle = "rgba(37, 99, 235, 0.72)";
+        cropCtx.lineWidth = Math.max(2, tileW * 0.005);
+        cropCtx.setLineDash([8, 5]);
+        cropCtx.beginPath();
+        cropCtx.ellipse(cx, ovalCenterY, ovalRx, ovalRy, 0, 0, Math.PI * 2);
+        cropCtx.stroke();
+
+        // Crown, Eye & Chin horizontal lines
+        cropCtx.setLineDash([]);
+        cropCtx.lineWidth = Math.max(1.5, tileW * 0.0038);
+        const fontSize = Math.max(11, Math.round(tileW * 0.028));
+        cropCtx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+
+        cropCtx.strokeStyle = "rgba(5, 150, 105, 0.85)";
+        cropCtx.beginPath();
+        cropCtx.moveTo(tileW * 0.14, topCrownY);
+        cropCtx.lineTo(tileW * 0.86, topCrownY);
+        cropCtx.stroke();
+        cropCtx.fillStyle = "rgba(5, 150, 105, 0.92)";
+        cropCtx.fillText("HEAD TOP", tileW * 0.04, topCrownY - 4);
+
+        cropCtx.strokeStyle = "rgba(37, 99, 235, 0.85)";
+        cropCtx.beginPath();
+        cropCtx.moveTo(tileW * 0.12, eyeLineY);
+        cropCtx.lineTo(tileW * 0.88, eyeLineY);
+        cropCtx.stroke();
+        cropCtx.fillStyle = "rgba(37, 99, 235, 0.95)";
+        cropCtx.fillText("EYES", tileW * 0.04, eyeLineY - 4);
+
+        cropCtx.strokeStyle = "rgba(5, 150, 105, 0.85)";
+        cropCtx.beginPath();
+        cropCtx.moveTo(tileW * 0.18, chinLineY);
+        cropCtx.lineTo(tileW * 0.82, chinLineY);
+        cropCtx.stroke();
+        cropCtx.fillStyle = "rgba(5, 150, 105, 0.92)";
+        cropCtx.fillText("CHIN", tileW * 0.04, chinLineY - 4);
+
+        cropCtx.restore();
+      }
+
+      function renderPrintSheet() {
+        const layout = computeSheetLayout();
+        const { sheet, marginPx, spacingPx, maxCols, targetCount } = layout;
+        const { tileW, tileH } = state;
+
+        if (els.sheetCanvas.width !== sheet.widthPx || els.sheetCanvas.height !== sheet.heightPx) {
+          els.sheetCanvas.width = sheet.widthPx;
+          els.sheetCanvas.height = sheet.heightPx;
+        }
+
+        // Pure white paper sheet background
+        sheetCtx.save();
+        sheetCtx.fillStyle = "#ffffff";
+        sheetCtx.fillRect(0, 0, sheet.widthPx, sheet.heightPx);
+
+        const usedCols = Math.min(maxCols, targetCount);
+        const usedRows = Math.ceil(targetCount / maxCols);
+
+        const blockW = usedCols * tileW + (usedCols - 1) * spacingPx;
+        const blockH = usedRows * tileH + (usedRows - 1) * spacingPx;
+
+        let startX = marginPx;
+        let startY = marginPx;
+        if (state.gridAlign === "center") {
+          startX = Math.max(marginPx, Math.round((sheet.widthPx - blockW) / 2));
+          startY = Math.max(marginPx, Math.round((sheet.heightPx - blockH) / 2));
+        }
+
+        let drawn = 0;
+        for (let r = 0; r < usedRows && drawn < targetCount; r++) {
+          for (let c = 0; c < maxCols && drawn < targetCount; c++) {
+            const x = startX + c * (tileW + spacingPx);
+            const y = startY + r * (tileH + spacingPx);
+
+            sheetCtx.drawImage(tileBuffer, x, y, tileW, tileH);
+
+            // Optional thin cut-line border around photo
+            if (state.showCutLines) {
+              sheetCtx.strokeStyle = "#94a3b8";
+              sheetCtx.lineWidth = 1.5;
+              sheetCtx.strokeRect(x + 0.75, y + 0.75, tileW - 1.5, tileH - 1.5);
+            }
+
+            // Optional outer corner scissors crop marks
+            if (state.showCropMarks) {
+              const markLen = Math.min(18, Math.max(8, Math.round(spacingPx * 0.65) || 12));
+              const gap = 3;
+              sheetCtx.strokeStyle = "#334155";
+              sheetCtx.lineWidth = 1.5;
+              sheetCtx.beginPath();
+              // Top-left
+              sheetCtx.moveTo(x - gap - markLen, y);
+              sheetCtx.lineTo(x - gap, y);
+              sheetCtx.moveTo(x, y - gap - markLen);
+              sheetCtx.lineTo(x, y - gap);
+              // Top-right
+              sheetCtx.moveTo(x + tileW + gap, y);
+              sheetCtx.lineTo(x + tileW + gap + markLen, y);
+              sheetCtx.moveTo(x + tileW, y - gap - markLen);
+              sheetCtx.lineTo(x + tileW, y - gap);
+              // Bottom-left
+              sheetCtx.moveTo(x - gap - markLen, y + tileH);
+              sheetCtx.lineTo(x - gap, y + tileH);
+              sheetCtx.moveTo(x, y + tileH + gap);
+              sheetCtx.lineTo(x, y + tileH + gap + markLen);
+              // Bottom-right
+              sheetCtx.moveTo(x + tileW + gap, y + tileH);
+              sheetCtx.lineTo(x + tileW + gap + markLen, y + tileH);
+              sheetCtx.moveTo(x + tileW, y + tileH + gap);
+              sheetCtx.lineTo(x + tileW, y + tileH + gap + markLen);
+              sheetCtx.stroke();
+            }
+
+            drawn++;
+          }
+        }
+
+        sheetCtx.restore();
+
+        els.sheetMetaBar.innerHTML = `
+          <span>Grid: ${usedCols} × ${usedRows} (${targetCount} ${targetCount === 1 ? "photo" : "photos"})</span>
+          <span>Tile: ${state.widthMm.toFixed(1)} × ${state.heightMm.toFixed(1)} mm (${tileW} × ${tileH} px)</span>
+          <span>Sheet: ${sheet.widthPx} × ${sheet.heightPx} px (300 DPI)</span>
+        `;
+      }
+
+      function renderAll() {
+        renderTileBuffer();
+        renderCropPreview();
+        renderPrintSheet();
+      }
+
+      // ========================================================================
+      // STATE SYNC & IMAGE LOADING (DATATURL + OBJECTURL + 2400PX SAFE CAP)
+      // ========================================================================
+      function syncSlidersFromState() {
+        const zoomPct = Math.round(state.zoom * 100);
+        els.zoomSlider.value = String(zoomPct);
+        els.zoomVal.textContent = `${state.zoom.toFixed(2)}× (${zoomPct}%)`;
+
+        els.panXSlider.value = String(Math.round(state.panX));
+        els.panXVal.textContent = `${Math.round(state.panX)} px`;
+
+        els.panYSlider.value = String(Math.round(state.panY));
+        els.panYVal.textContent = `${Math.round(state.panY)} px`;
+
+        els.tiltSlider.value = state.tiltDeg.toFixed(1);
+        els.tiltVal.textContent = `${state.tiltDeg.toFixed(1)}°`;
+
+        els.brightnessSlider.value = String(state.brightness);
+        els.brightnessVal.textContent = `${state.brightness}%`;
+
+        els.contrastSlider.value = String(state.contrast);
+        els.contrastVal.textContent = `${state.contrast}%`;
+
+        els.saturationSlider.value = String(state.saturation);
+        els.saturationVal.textContent = `${state.saturation}%`;
+      }
+
+      function normalizeUploadedImage(rawImg) {
+        const natW = rawImg.naturalWidth || rawImg.width;
+        const natH = rawImg.naturalHeight || rawImg.height;
+        if (!natW || !natH) return null;
+
+        const maxSafeDim = 2400;
+        const scale = Math.min(1, maxSafeDim / Math.max(natW, natH));
+        const outW = Math.max(1, Math.round(natW * scale));
+        const outH = Math.max(1, Math.round(natH * scale));
+
+        const normCanvas = document.createElement("canvas");
+        normCanvas.width = outW;
+        normCanvas.height = outH;
+        const nctx = normCanvas.getContext("2d");
+        nctx.imageSmoothingEnabled = true;
+        nctx.imageSmoothingQuality = "high";
+        nctx.drawImage(rawImg, 0, 0, outW, outH);
+        return normCanvas;
+      }
+
+      function loadNewImage(sourceElement, isSample) {
+        if (!sourceElement || !sourceElement.width || !sourceElement.height) {
+          showToast("Unable to read image dimensions.");
+          return;
+        }
+
+        state.image = sourceElement;
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        state.tiltDeg = 0;
+        state.quarterTurns = 0;
+        state.flipH = false;
+        state.bgRemoved = false;
+
+        initManualMask(sourceElement.width, sourceElement.height);
+        rebuildProcessedPortrait();
+        recalculateBaseScale();
+        syncSlidersFromState();
+        renderAll();
+
+        if (!isSample) {
+          showToast("Photo loaded! Drag to align or open BG & Portrait for off-white backdrop.");
+        }
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const isImageMime = file.type && file.type.startsWith("image/");
+        const isImageExt = /\.(jpe?g|png|webp|gif|bmp|avif|heic)$/i.test(file.name || "");
+        if (!isImageMime && !isImageExt) {
+          showToast("Please choose a valid image file (JPG, PNG, or WebP).");
+          return;
+        }
+
+        // Primary: FileReader.readAsDataURL (works across strict sandboxed iFrames)
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const normalized = normalizeUploadedImage(img);
+            if (!normalized) {
+              showToast("Could not decode the selected image dimensions.");
+              return;
+            }
+            els.dropzoneTitle.textContent = `Loaded: ${file.name}`;
+            loadNewImage(normalized, false);
+          };
+          img.onerror = () => {
+            // Fallback: ObjectURL
+            const objUrl = URL.createObjectURL(file);
+            const fallbackImg = new Image();
+            fallbackImg.onload = () => {
+              URL.revokeObjectURL(objUrl);
+              const normalized = normalizeUploadedImage(fallbackImg);
+              if (!normalized) {
+                showToast("Could not decode the selected image.");
+                return;
+              }
+              els.dropzoneTitle.textContent = `Loaded: ${file.name}`;
+              loadNewImage(normalized, false);
+            };
+            fallbackImg.onerror = () => {
+              URL.revokeObjectURL(objUrl);
+              showToast("Unsupported image format. Please try JPG or PNG.");
+            };
+            fallbackImg.src = objUrl;
+          };
+          img.src = e.target.result;
+        };
+        reader.onerror = () => {
+          showToast("Failed to read the selected image file.");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ========================================================================
+      // INTERACTIVE CANVAS PAN, WHEEL ZOOM & TOUCH-UP BRUSH
+      // ========================================================================
+      function applyBrushStroke(x0, y0, x1, y1) {
+        if (!state.image || !state.manualMaskCanvas) return;
+        if (!state.bgRemoved) {
+          state.bgRemoved = true;
+        }
+
+        const { tileW, tileH, baseScale, zoom, panX, panY, tiltDeg, quarterTurns, flipH } = state;
+        const srcW = state.image.width;
+        const srcH = state.image.height;
+        const totalScale = baseScale * zoom;
+        if (totalScale <= 0) return;
+
+        const totalAngleRad = ((quarterTurns * 90 + tiltDeg) * Math.PI) / 180;
+        const cosA = Math.cos(-totalAngleRad);
+        const sinA = Math.sin(-totalAngleRad);
+
+        function tileToImageCoords(tx, ty) {
+          const dx = (tx - (tileW / 2 + panX)) / totalScale;
+          const dy = (ty - (tileH / 2 + panY)) / totalScale;
+          const rx = dx * cosA - dy * sinA;
+          const ry = dx * sinA + dy * cosA;
+          const fx = flipH ? -rx : rx;
+          return {
+            ix: fx + srcW / 2,
+            iy: ry + srcH / 2,
+          };
+        }
+
+        const p0 = tileToImageCoords(x0, y0);
+        const p1 = tileToImageCoords(x1, y1);
+        const imgBrushRadius = Math.max(2, state.brushSize / totalScale);
+
+        const mctx = state.manualMaskCanvas.getContext("2d");
+        mctx.save();
+        mctx.lineCap = "round";
+        mctx.lineJoin = "round";
+        mctx.lineWidth = imgBrushRadius * 2;
+        mctx.strokeStyle = state.brushMode === "keep" ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
+        mctx.beginPath();
+        mctx.moveTo(p0.ix, p0.iy);
+        mctx.lineTo(p1.ix, p1.iy);
+        mctx.stroke();
+        mctx.restore();
+
+        rebuildProcessedPortrait();
+        renderAll();
+      }
+
+      let isPointerDown = false;
+      let lastClientX = 0;
+      let lastClientY = 0;
+      let lastCanvasX = 0;
+      let lastCanvasY = 0;
+
+      function clientToCanvasCoords(clientX, clientY) {
+        const rect = els.cropCanvas.getBoundingClientRect();
+        const scaleX = els.cropCanvas.width / Math.max(1, rect.width);
+        const scaleY = els.cropCanvas.height / Math.max(1, rect.height);
+        return {
+          x: (clientX - rect.left) * scaleX,
+          y: (clientY - rect.top) * scaleY,
+          scaleX,
+          scaleY,
+        };
+      }
+
+      els.cropCanvas.addEventListener("pointerdown", (e) => {
+        isPointerDown = true;
+        els.cropCanvas.setPointerCapture(e.pointerId);
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        const pt = clientToCanvasCoords(e.clientX, e.clientY);
+        lastCanvasX = pt.x;
+        lastCanvasY = pt.y;
+
+        if (state.brushMode !== "pan") {
+          saveMaskUndoSnapshot();
+          applyBrushStroke(pt.x, pt.y, pt.x, pt.y);
+        }
+      });
+
+      els.cropCanvas.addEventListener("pointermove", (e) => {
+        if (!isPointerDown) return;
+        const pt = clientToCanvasCoords(e.clientX, e.clientY);
+
+        if (state.brushMode === "pan") {
+          const dx = (e.clientX - lastClientX) * pt.scaleX;
+          const dy = (e.clientY - lastClientY) * pt.scaleY;
+          lastClientX = e.clientX;
+          lastClientY = e.clientY;
+
+          state.panX = Math.max(-400, Math.min(400, state.panX + dx));
+          state.panY = Math.max(-400, Math.min(400, state.panY + dy));
+          syncSlidersFromState();
+          renderAll();
+        } else {
+          applyBrushStroke(lastCanvasX, lastCanvasY, pt.x, pt.y);
+          lastCanvasX = pt.x;
+          lastCanvasY = pt.y;
+        }
+      });
+
+      function stopPointerInteraction(e) {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        if (e && e.pointerId !== undefined && els.cropCanvas.hasPointerCapture(e.pointerId)) {
+          els.cropCanvas.releasePointerCapture(e.pointerId);
+        }
+      }
+
+      els.cropCanvas.addEventListener("pointerup", stopPointerInteraction);
+      els.cropCanvas.addEventListener("pointercancel", stopPointerInteraction);
+
+      // Mouse Wheel Zoom on Crop Preview
+      els.cropCanvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.05 : -0.05;
+          state.zoom = Math.max(0.5, Math.min(4.0, Number((state.zoom + delta).toFixed(2))));
+          syncSlidersFromState();
+          renderAll();
+        },
+        { passive: false }
+      );
+
+      // ========================================================================
+      // EVENT LISTENERS (TABS, UPLOAD, SLIDERS, STUDIO, SHEET, EXPORT)
+      // ========================================================================
+      document.querySelectorAll(".tab-btn").forEach((tabBtn) => {
+        tabBtn.addEventListener("click", () => {
+          const targetId = tabBtn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b === tabBtn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-pane").forEach((pane) => {
+            pane.classList.toggle("active", pane.id === targetId);
+          });
+          renderAll();
+        });
+      });
+
+      // Upload Triggers & Drag-and-Drop
+      function openFilePicker() {
+        els.fileInput.value = "";
+        els.fileInput.click();
+      }
+
+      els.headerUploadBtn.addEventListener("click", openFilePicker);
+      els.dropzone.addEventListener("click", openFilePicker);
+      els.dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openFilePicker();
+        }
+      });
+
+      els.fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        els.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          els.dropzone.classList.add("drag-over");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        els.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          els.dropzone.classList.remove("drag-over");
+        });
+      });
+
+      els.dropzone.addEventListener("drop", (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files[0]) {
+          handleFile(dt.files[0]);
+        }
+      });
+
+      els.loadSampleBtn.addEventListener("click", () => {
+        createSamplePortrait();
+        showToast("Sample portrait restored.");
+      });
+
+      // Tab 1: Position & Tilt Controls
+      els.zoomSlider.addEventListener("input", () => {
+        state.zoom = parseInt(els.zoomSlider.value, 10) / 100;
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("zoomDownBtn").addEventListener("click", () => {
+        state.zoom = Math.max(0.5, Number((state.zoom - 0.05).toFixed(2)));
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("zoomUpBtn").addEventListener("click", () => {
+        state.zoom = Math.min(4.0, Number((state.zoom + 0.05).toFixed(2)));
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      els.panXSlider.addEventListener("input", () => {
+        state.panX = parseInt(els.panXSlider.value, 10);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("panXLeftBtn").addEventListener("click", () => {
+        state.panX = Math.max(-400, state.panX - 5);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("panXRightBtn").addEventListener("click", () => {
+        state.panX = Math.min(400, state.panX + 5);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      els.panYSlider.addEventListener("input", () => {
+        state.panY = parseInt(els.panYSlider.value, 10);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("panYUpBtn").addEventListener("click", () => {
+        state.panY = Math.max(-400, state.panY - 5);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("panYDownBtn").addEventListener("click", () => {
+        state.panY = Math.min(400, state.panY + 5);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      els.tiltSlider.addEventListener("input", () => {
+        state.tiltDeg = parseFloat(els.tiltSlider.value);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("tiltLeftBtn").addEventListener("click", () => {
+        state.tiltDeg = Math.max(-15, Number((state.tiltDeg - 0.5).toFixed(1)));
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("tiltRightBtn").addEventListener("click", () => {
+        state.tiltDeg = Math.min(15, Number((state.tiltDeg + 0.5).toFixed(1)));
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("rotLeft90Btn").addEventListener("click", () => {
+        state.quarterTurns = (state.quarterTurns + 3) % 4;
+        recalculateBaseScale();
+        renderAll();
+      });
+
+      document.getElementById("rotRight90Btn").addEventListener("click", () => {
+        state.quarterTurns = (state.quarterTurns + 1) % 4;
+        recalculateBaseScale();
+        renderAll();
+      });
+
+      document.getElementById("flipHBtn").addEventListener("click", () => {
+        state.flipH = !state.flipH;
+        renderAll();
+      });
+
+      document.getElementById("centerResetBtn").addEventListener("click", () => {
+        state.zoom = 1.0;
+        state.panX = 0;
+        state.panY = 0;
+        state.tiltDeg = 0;
+        state.quarterTurns = 0;
+        state.flipH = false;
+        recalculateBaseScale();
+        syncSlidersFromState();
+        renderAll();
+        showToast("Position, zoom, and tilt centered.");
+      });
+
+      els.guidesToggle.addEventListener("change", () => {
+        state.showGuides = els.guidesToggle.checked;
+        renderCropPreview();
+      });
+
+      // Tab 2: BG & Portrait Controls
+      els.autoBgBtn.addEventListener("click", () => {
+        state.bgRemoved = true;
+        rebuildProcessedPortrait();
+        renderAll();
+        showToast(`Studio backdrop applied (${state.bgColor}).`);
+      });
+
+      els.restoreBgBtn.addEventListener("click", () => {
+        state.bgRemoved = false;
+        if (state.image) {
+          initManualMask(state.image.width, state.image.height);
+        }
+        rebuildProcessedPortrait();
+        renderAll();
+        showToast("Original background restored.");
+      });
+
+      els.bgToleranceSlider.addEventListener("input", () => {
+        state.bgTolerance = parseInt(els.bgToleranceSlider.value, 10);
+        els.bgToleranceVal.textContent = String(state.bgTolerance);
+        if (state.bgRemoved) {
+          rebuildProcessedPortrait();
+          renderAll();
+        }
+      });
+
+      function setStudioBgColor(hexColor) {
+        state.bgColor = hexColor.toUpperCase();
+        els.bgColorHexVal.textContent = state.bgColor;
+        els.customBgColorPicker.value = hexColor;
+        els.swatchRow.querySelectorAll(".swatch-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.color.toUpperCase() === state.bgColor);
+        });
+        if (!state.bgRemoved) {
+          state.bgRemoved = true;
+        }
+        rebuildProcessedPortrait();
+        renderAll();
+      }
+
+      els.swatchRow.addEventListener("click", (e) => {
+        const swatch = e.target.closest("[data-color]");
+        if (!swatch) return;
+        setStudioBgColor(swatch.dataset.color);
+      });
+
+      els.customBgColorPicker.addEventListener("input", () => {
+        setStudioBgColor(els.customBgColorPicker.value);
+      });
+
+      els.brushModeRow.addEventListener("click", (e) => {
+        const pill = e.target.closest("[data-mode]");
+        if (!pill) return;
+        state.brushMode = pill.dataset.mode;
+        els.brushModeRow.querySelectorAll(".mode-pill").forEach((p) => {
+          p.classList.toggle("active", p === pill);
+        });
+        const isBrush = state.brushMode !== "pan";
+        els.cropCanvas.classList.toggle("brush-cursor", isBrush);
+        els.cropHintText.textContent = isBrush
+          ? `Brush active (${state.brushMode === "keep" ? "Keep Person" : "Erase BG"}): Paint directly on the preview`
+          : "Drag image to pan • Scroll wheel to zoom • Align eyes & chin with guides";
+      });
+
+      els.brushSizeSlider.addEventListener("input", () => {
+        state.brushSize = parseInt(els.brushSizeSlider.value, 10);
+        els.brushSizeVal.textContent = `${state.brushSize} px`;
+      });
+
+      els.undoBrushBtn.addEventListener("click", () => {
+        if (!state.maskUndoStack.length || !state.manualMaskCanvas) {
+          showToast("Nothing to undo.");
+          return;
+        }
+        const prev = state.maskUndoStack.pop();
+        const mctx = state.manualMaskCanvas.getContext("2d");
+        mctx.clearRect(0, 0, state.manualMaskCanvas.width, state.manualMaskCanvas.height);
+        mctx.drawImage(prev, 0, 0);
+        rebuildProcessedPortrait();
+        renderAll();
+        showToast("Undid last brush stroke.");
+      });
+
+      els.studioPolishToggle.addEventListener("change", () => {
+        state.studioPolish = els.studioPolishToggle.checked;
+        rebuildProcessedPortrait();
+        renderAll();
+      });
+
+      els.studioPolishSlider.addEventListener("input", () => {
+        state.polishIntensity = parseInt(els.studioPolishSlider.value, 10);
+        els.studioPolishVal.textContent = `${state.polishIntensity}%`;
+        if (state.studioPolish) {
+          rebuildProcessedPortrait();
+          renderAll();
+        }
+      });
+
+      // Tab 3: Photo Size Controls
+      els.presetGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-preset]");
+        if (!btn) return;
+        const key = btn.dataset.preset;
+        state.presetKey = key;
+        state.photoCountMode = "max";
+
+        els.presetGrid.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+
+        if (key === "custom") {
+          els.customSizeRow.classList.add("show");
+          const w = Math.max(15, Math.min(100, parseFloat(els.customWidthMm.value) || 35));
+          const h = Math.max(15, Math.min(100, parseFloat(els.customHeightMm.value) || 45));
+          applyTileDimensions(w, h, `${w} × ${h} mm`);
+        } else {
+          els.customSizeRow.classList.remove("show");
+          const preset = SIZE_PRESETS[key];
+          applyTileDimensions(preset.widthMm, preset.heightMm, preset.label);
+        }
+      });
+
+      function handleCustomSizeChange() {
+        if (state.presetKey !== "custom") return;
+        const w = Math.max(15, Math.min(100, parseFloat(els.customWidthMm.value) || 35));
+        const h = Math.max(15, Math.min(100, parseFloat(els.customHeightMm.value) || 45));
+        state.photoCountMode = "max";
+        applyTileDimensions(w, h, `${w} × ${h} mm`);
+      }
+
+      els.customWidthMm.addEventListener("input", handleCustomSizeChange);
+      els.customHeightMm.addEventListener("input", handleCustomSizeChange);
+
+      // Tab 4: Light & Color Controls
+      els.brightnessSlider.addEventListener("input", () => {
+        state.brightness = parseInt(els.brightnessSlider.value, 10);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("brightDownBtn").addEventListener("click", () => {
+        state.brightness = Math.max(50, state.brightness - 3);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("brightUpBtn").addEventListener("click", () => {
+        state.brightness = Math.min(150, state.brightness + 3);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      els.contrastSlider.addEventListener("input", () => {
+        state.contrast = parseInt(els.contrastSlider.value, 10);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("contrastDownBtn").addEventListener("click", () => {
+        state.contrast = Math.max(50, state.contrast - 3);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("contrastUpBtn").addEventListener("click", () => {
+        state.contrast = Math.min(150, state.contrast + 3);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      els.saturationSlider.addEventListener("input", () => {
+        state.saturation = parseInt(els.saturationSlider.value, 10);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("satDownBtn").addEventListener("click", () => {
+        state.saturation = Math.max(0, state.saturation - 5);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("satUpBtn").addEventListener("click", () => {
+        state.saturation = Math.min(150, state.saturation + 5);
+        syncSlidersFromState();
+        renderAll();
+      });
+
+      document.getElementById("resetColorBtn").addEventListener("click", () => {
+        state.brightness = 100;
+        state.contrast = 100;
+        state.saturation = 100;
+        syncSlidersFromState();
+        renderAll();
+        showToast("Brightness, contrast, and saturation reset.");
+      });
+
+      // Right Column: Sheet Layout Controls
+      els.sheetPresetSelect.addEventListener("change", () => {
+        state.sheetKey = els.sheetPresetSelect.value;
+        state.photoCountMode = "max";
+        updateDynamicPrintPageSize();
+        updatePhotoCountOptions();
+        renderPrintSheet();
+      });
+
+      els.gridAlignSelect.addEventListener("change", () => {
+        state.gridAlign = els.gridAlignSelect.value;
+        renderPrintSheet();
+      });
+
+      els.photoCountSelect.addEventListener("change", () => {
+        const val = els.photoCountSelect.value;
+        if (val === "max") {
+          state.photoCountMode = "max";
+        } else {
+          state.photoCountMode = "fixed";
+          state.photoCount = parseInt(val, 10) || 1;
+        }
+        renderPrintSheet();
+      });
+
+      els.spacingSlider.addEventListener("input", () => {
+        state.spacingMm = parseFloat(els.spacingSlider.value);
+        els.spacingVal.textContent = `${state.spacingMm.toFixed(1)} mm`;
+        updatePhotoCountOptions();
+        renderPrintSheet();
+      });
+
+      els.cutLinesToggle.addEventListener("change", () => {
+        state.showCutLines = els.cutLinesToggle.checked;
+        renderPrintSheet();
+      });
+
+      els.cropMarksToggle.addEventListener("change", () => {
+        state.showCropMarks = els.cropMarksToggle.checked;
+        renderPrintSheet();
+      });
+
+      // Export & Print Actions
+      function triggerSheetDownload(mimeType, ext, quality) {
+        renderAll();
+        const filename = `passport_sheet_${state.sheetKey}_${state.widthMm}x${state.heightMm}mm_300dpi.${ext}`;
+        els.sheetCanvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              // DataURL fallback
+              const link = document.createElement("a");
+              link.download = filename;
+              link.href = els.sheetCanvas.toDataURL(mimeType, quality);
+              link.click();
+              showToast(`Downloaded ${filename}`);
+              return;
+            }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.download = filename;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Downloaded ${filename}`);
+          },
+          mimeType,
+          quality
+        );
+      }
+
+      els.downloadJpgBtn.addEventListener("click", () => {
+        triggerSheetDownload("image/jpeg", "jpg", 0.96);
+      });
+
+      els.downloadPngBtn.addEventListener("click", () => {
+        triggerSheetDownload("image/png", "png", 1.0);
+      });
+
+      els.printSheetBtn.addEventListener("click", () => {
+        renderAll();
+        updateDynamicPrintPageSize();
+        window.print();
+      });
+
+      // ========================================================================
+      // INITIALIZE APP ON LOAD
+      // ========================================================================
+      updateDynamicPrintPageSize();
+      updatePhotoCountOptions();
+      createSamplePortrait();
+    })();
+  </script>
+</body>
+</html>
